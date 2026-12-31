@@ -1,11 +1,11 @@
-# FileSure company search
+# FileSure Company Search
 
-[Open company search](https://manan024.github.io/filesure-company-search/)
+[Open the live demo](https://manan024.github.io/filesure-company-search/)
 
-Search the 600 fictional Indian companies in the
-[FileSure assignment dataset](https://careers.filesure.in/public/data/companies.csv)
-by registered name, former name or Corporate Identification Number (CIN).
-This is a demonstration project. The records are fictional and cannot verify a real company.
+Search 600 fictional Indian companies by registered name, former name or
+Corporate Identification Number (CIN). The [sample records](public/data/companies.csv)
+come from the [FileSure assignment](https://careers.filesure.in/public/data/companies.csv)
+and cannot be used to verify real companies.
 
 ## Try it
 
@@ -16,14 +16,16 @@ This is a demonstration project. The records are fictional and cannot verify a r
 | [mantn logstcs](https://manan024.github.io/filesure-company-search/?q=mantn+logstcs) | Select the suggested spelling to correct both words. |
 | [U63241UP2023PTC100001](https://manan024.github.io/filesure-company-search/?q=U63241UP2023PTC100001) | The similar CIN is labelled for verification. |
 
-The directory supports live search, state and status filters, sorting and
-25 records per page. Each filter count includes the query and the other filter.
-The URL retains the query, state, status, sort and page on refresh. Use Copy
-link to share a view on the same host. Search text appears in browser history.
-Ctrl+K or Cmd+K selects the search input, Escape clears it and Enter moves
-focus to the results.
-Company rows adapt to cards on smaller screens. Use the copy icon beside a
-CIN to copy the number, or select it manually if clipboard access is blocked.
+## Using the directory
+
+- **Search as you type.** Press `Ctrl+K` or `Cmd+K` to select the search field.
+  With the field focused, `Escape` clears it and `Enter` moves focus to the results.
+- **Filter by state and status.** Each menu shows how many companies match
+  your query and the selection in the other menu.
+- **Compare companies.** Browse 25 records per page in a table on desktop
+  or cards on smaller screens. Use the copy icon beside a CIN to copy it.
+- **Share a search.** Use **Copy link** to share the query, filters, sort order
+  and page. These settings survive a refresh. Search text appears in browser history.
 
 ## Design and architecture
 
@@ -31,12 +33,12 @@ The 600 records contain only 424 distinct current names. Of the 90 records
 with a previous name, 53 match a current name after normalization. The CIN
 identifies a record throughout the app so these collisions never merge entities.
 
-The CSV is about 61 KB. The React and TypeScript app loads it once and searches
-in the browser without a database, remote search service or AI API.
+The React and TypeScript app loads the 61 KB CSV once per page load.
+All searching, filtering and sorting happen in the browser.
 
 | Module | Responsibility |
 | --- | --- |
-| [Data](src/data) | Fetch the CSV, validate records with Papa Parse and build the index |
+| [Data](src/data) | Fetch the CSV, parse it with Papa Parse, validate the records and build the index |
 | [Search](src/search) | Normalize, match and rank current names, former names and CINs |
 | [Directory state](src/directoryState.ts) | URL parameters, filter counts, sorting and paging |
 | [Directory view](src/DirectoryView.tsx) | Search controls, history, suggestions and recovery actions |
@@ -61,14 +63,15 @@ particular CSV. Review them when intentionally replacing the dataset.
 ## Search behaviour
 
 `searchCompanies(entries, input)` returns one result per matching CIN, including
-the matched field and match type. Blank input lists all companies alphabetically.
+the matched field and match type. By default, blank input lists all companies alphabetically.
 The UI warns when a query exceeds 200 characters and hides the counts until it is shortened.
 
 Literal names rank first, then normalized names, prefixes, word matches,
 substrings and spelling suggestions. Equal matches favour the current name.
 Each query word must match within one name. Words of 4–7 characters allow
 one edit, longer words allow two, with at most two edits overall. Adjacent
-swaps count as one. One- and two-character queries only match name prefixes.
+swaps count as one. One- and two-character name queries only match prefixes.
+
 When these rules return nothing, a second pass allows up to three omissions
 in a word with enough letters retained in order. It can also tolerate two
 edits for medium-length words and three for longer words, up to four across
@@ -80,7 +83,7 @@ Accepting it preserves the selected filters.
 The supplied names contain no digits, so digit-containing alphanumeric input
 is treated as a company number. An exact CIN returns only that record.
 Partial numbers match directly. Near-full numbers can also produce one-edit
-suggestions labelled `close`. Revisit this routing if future names contain digits.
+suggestions labelled **Close CIN match**. Revisit this routing if future names contain digits.
 
 ## Local development
 
@@ -119,9 +122,3 @@ The [Pages workflow](.github/workflows/pages.yml) installs the locked
 dependencies, runs Vitest and builds with the repository subpath on pushes
 to main. Only the generated `dist` directory is served by GitHub Pages.
 The Playwright suite runs separately against a local production build.
-
-## AI assistance
-
-Codex assisted with dataset analysis, design, implementation, testing and
-documentation. Manual testing of `mantn` exposed a missed match. That query
-and the shorter `mann` are covered by [regression tests](tests/search.test.ts).
